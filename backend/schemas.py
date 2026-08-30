@@ -25,3 +25,15 @@ class ReflectionResponse(BaseModel):
     reflections: list[str]
     # Modelin veride olmadigi icin bilerek varsaymadigi sey; bos olabilir.
     not_inferred: str = ""
+
+class AnswerPair(BaseModel):
+    question: str
+    answer: str
+
+class FollowupRequest(BaseModel):
+    activities: list[Activity] = Field(min_length=1)
+    day_context: str = Field(default="", max_length=4000)
+    answers: list[AnswerPair] = Field(min_length=1)
+
+class FollowupResponse(BaseModel):
+    mirror: list[str]

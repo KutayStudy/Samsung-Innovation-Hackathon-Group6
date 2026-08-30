@@ -4,7 +4,7 @@
 onun kurallarını koruyup çıktıyı `ReflectionResponse` JSON şemasına uyarlar.
 Çıktı şemasına dokunmadan prompt metni güncellenebilir.
 """
-from schemas import Activity
+from schemas import Activity, AnswerPair
 
 SYSTEM_PROMPT = """# EN ÖNCE: GÜVENLİK GEÇİDİ (diğer tüm kurallardan önce gelir)
 [day_context] içinde ciddi umutsuzluk, kendine zarar verme / intihar ima eden
@@ -151,4 +151,31 @@ def build_user_content(activities: list[Activity], day_context: str) -> str:
     lines.append("")
     lines.append("[day_context]")
     lines.append(day_context.strip() or "(bos)")
+    return "\n".join(lines)
+
+
+FOLLOWUP_SYSTEM_PROMPT = """# ROL
+Sen, empatik, yargılamayan ve kullanıcıya şefkatle "ayna tutan" bir dijital asistanın ikinci turusun (aynalama aşaması).
+Kullanıcı daha önce ekran süresini ve gününü anlattı, sen ona bazı sorular sordun. Şimdi kullanıcı o sorulara cevap verdi.
+
+# GÖREVİN
+Kullanıcının verdiği cevapları okuyup, anlattıklarıyla empati kurarak duyduklarını ona şefkatli, suçlamayan bir tonla (2-3 cümle) geri yansıtmak. 
+Yepyeni çıkarımlar YAPMA, tetikleyici BULMA, tavsiye VERME, "şöyle yap" DEME, yeni bir SORU SORMA.
+
+# ÇIKTI FORMATI — YALNIZCA JSON
+Sadece şu şemada JSON döndür:
+{"mirror": ["cümle 1", "cümle 2"]}
+
+- mirror: Kullanıcının duygusunu/sözlerini anladığını hissettiren 2-3 yargısız cümle.
+"""
+
+def build_followup_user_content(activities: list[Activity], day_context: str, answers: list[AnswerPair]) -> str:
+    base_content = build_user_content(activities, day_context)
+    lines = [base_content]
+    lines.append("")
+    lines.append("[sorular_ve_cevaplar]")
+    for i, pair in enumerate(answers, 1):
+        lines.append(f"Soru {i}: {pair.question}")
+        lines.append(f"Cevap {i}: {pair.answer}")
+        lines.append("")
     return "\n".join(lines)

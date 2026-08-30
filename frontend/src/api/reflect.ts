@@ -1,4 +1,4 @@
-import type { Activity, ReflectionData } from '../types';
+import type { Activity, ReflectionData, FollowupData } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000';
 
@@ -29,4 +29,34 @@ export async function fetchReflection(
   }
 
   return (await res.json()) as ReflectionData;
+}
+
+export async function fetchFollowup(
+  activities: Activity[],
+  dailyContext: string,
+  answers: { question: string; answer: string }[],
+): Promise<FollowupData> {
+  const body = {
+    activities: activities
+      .filter((a) => a.app_name.trim() !== '')
+      .map((a) => ({
+        app_name: a.app_name.trim(),
+        duration: a.duration.trim(),
+        details: a.details.trim(),
+      })),
+    day_context: dailyContext.trim(),
+    answers,
+  };
+
+  const res = await fetch(`${API_BASE}/reflect/followup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Followup API ${res.status}`);
+  }
+
+  return (await res.json()) as FollowupData;
 }

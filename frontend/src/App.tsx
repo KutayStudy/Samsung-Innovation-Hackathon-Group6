@@ -6,8 +6,8 @@ import { ActivityForm } from './components/home/ActivityForm';
 import { ContextInput } from './components/home/ContextInput';
 import { SubmitPanel } from './components/home/SubmitPanel';
 import { ReflectionResults } from './components/reflection/ReflectionResults';
-import { fetchReflection } from './api/reflect';
-import type { ViewState, Activity, ReflectionData } from './types';
+import { fetchReflection, fetchFollowup } from './api/reflect';
+import type { ViewState, Activity, ReflectionData, FollowupData } from './types';
 
 // Mock Data
 const MOCK_RESULT: ReflectionData = {
@@ -38,6 +38,9 @@ function App() {
   ]);
   const [dailyContext, setDailyContext] = useState('');
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<string[]>([]);
+  const [followup, setFollowup] = useState<FollowupData | null>(null);
+  const [followupLoading, setFollowupLoading] = useState(false);
 
   const handleAddActivity = () => {
     const newId = Date.now().toString();
@@ -67,10 +70,15 @@ function App() {
   const handleAnalyze = async () => {
     setViewState('LOADING');
     try {
-      setResult(await fetchReflection(activities, dailyContext));
+      const res = await fetchReflection(activities, dailyContext);
+      setResult(res);
+      setAnswers(Array(res.reflections.length).fill(''));
+      setFollowup(null);
     } catch (err) {
       console.error('Reflect API hatasi, fallback gosteriliyor:', err);
       setResult(MOCK_RESULT);
+      setAnswers(Array(MOCK_RESULT.reflections.length).fill(''));
+      setFollowup(null);
     }
     setViewState('RESULT');
   };
@@ -81,6 +89,22 @@ function App() {
     setActivities([{ id: '1', app_name: '', duration: '', details: '' }]);
     setDailyContext('');
     setSelectedMoods([]);
+    setAnswers([]);
+    setFollowup(null);
+    setFollowupLoading(false);
+  };
+
+  const handleFollowup = async () => {
+    setFollowupLoading(true);
+    try {
+      const pairs = result.reflections
+        .map((q, i) => ({ question: q, answer: (answers[i] ?? '').trim() }))
+        .filter(p => p.answer !== '');
+      setFollowup(await fetchFollowup(activities, dailyContext, pairs));
+    } catch (e) {
+      console.error(e);
+    }
+    setFollowupLoading(false);
   };
 
   return (
@@ -124,6 +148,15 @@ function App() {
               <ReflectionResults
                 userName={userName}
                 data={result}
+                answers={answers}
+                onAnswerChange={(index, val) => {
+                  const newAnswers = [...answers];
+                  newAnswers[index] = val;
+                  setAnswers(newAnswers);
+                }}
+                followup={followup}
+                followupLoading={followupLoading}
+                onFollowup={handleFollowup}
                 onReset={handleReset}
               />
             </div>

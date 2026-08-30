@@ -18,3 +18,7 @@ export interface ReflectionData {
   reflections: string[];
   not_inferred?: string;
 }
+
+export interface FollowupData {
+  mirror: string[];
+}

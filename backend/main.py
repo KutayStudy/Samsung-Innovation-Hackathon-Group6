@@ -2,8 +2,8 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config import get_settings
-from gemini import generate_reflection
-from schemas import ReflectRequest, ReflectionResponse
+from gemini import generate_reflection, generate_followup
+from schemas import ReflectRequest, ReflectionResponse, FollowupRequest, FollowupResponse
 
 logging.basicConfig(level=logging.INFO)
 
@@ -23,3 +23,7 @@ def health() -> dict[str, str]:
 @app.post("/reflect", response_model=ReflectionResponse)
 async def reflect(payload: ReflectRequest) -> ReflectionResponse:
     return await generate_reflection(payload.activities, payload.day_context)
+
+@app.post("/reflect/followup", response_model=FollowupResponse)
+async def followup(payload: FollowupRequest) -> FollowupResponse:
+    return await generate_followup(payload.activities, payload.day_context, payload.answers)

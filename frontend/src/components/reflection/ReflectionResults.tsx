@@ -1,13 +1,27 @@
 import React from 'react';
-import type { ReflectionData } from '../../types';
+import type { ReflectionData, FollowupData } from '../../types';
 
 interface ReflectionResultsProps {
   userName: string;
   data: ReflectionData;
+  answers: string[];
+  onAnswerChange: (index: number, val: string) => void;
+  followup: FollowupData | null;
+  followupLoading: boolean;
+  onFollowup: () => void;
   onReset: () => void;
 }
 
-export const ReflectionResults: React.FC<ReflectionResultsProps> = ({ userName, data, onReset }) => {
+export const ReflectionResults: React.FC<ReflectionResultsProps> = ({ 
+  userName, data, answers, onAnswerChange, followup, followupLoading, onFollowup, onReset 
+}) => {
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="flex flex-col w-full h-full pb-xl gap-xl max-w-[1100px] mx-auto animate-[fade-in_0.6s_ease-out_forwards]">
       
@@ -81,15 +95,16 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({ userName, 
       {/* Mindfulness Questions Card */}
       <div className="bg-primary-container rounded-[20px] p-[32px] shadow-sm relative overflow-hidden mt-md">
         <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-white/20 to-transparent pointer-events-none"></div>
-        <div className="flex flex-col md:flex-row gap-xl items-center relative z-10">
-          <div className="flex-1 flex flex-col gap-lg">
-            <div className="flex items-center gap-md pb-xs">
-              <span className="material-symbols-outlined text-on-primary-container text-[28px]">psychiatry</span>
-              <h2 className="font-section-title text-section-title text-on-primary-container">Farkındalık Soruları</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-md w-full">
-              {data.reflections.map((reflection, index) => (
-                <div key={index} className="bg-surface-container-lowest/80 backdrop-blur-sm p-lg rounded-xl flex gap-md items-start">
+        <div className="flex flex-col gap-lg relative z-10">
+          <div className="flex items-center gap-md pb-xs">
+            <span className="material-symbols-outlined text-on-primary-container text-[28px]">psychiatry</span>
+            <h2 className="font-section-title text-section-title text-on-primary-container">Farkındalık Soruları</h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-md w-full">
+            {data.reflections.map((reflection, index) => (
+              <div key={index} className="bg-surface-container-lowest/80 backdrop-blur-sm p-lg rounded-xl flex flex-col gap-md">
+                <div className="flex gap-md items-start">
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                     <span className="font-body text-primary font-semibold">{index + 1}</span>
                   </div>
@@ -97,19 +112,64 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({ userName, 
                     {reflection}
                   </p>
                 </div>
-              ))}
+                <textarea
+                  rows={2}
+                  placeholder="Cevabınızı buraya yazabilirsiniz..."
+                  value={answers[index] || ''}
+                  onChange={(e) => onAnswerChange(index, e.target.value)}
+                  disabled={followupLoading || followup !== null}
+                  className="w-full bg-surface rounded-lg p-3 font-body text-sm text-on-surface-variant border border-outline-variant/30 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none transition-all disabled:opacity-60"
+                />
+              </div>
+            ))}
+          </div>
+
+          {!followup && (
+            <div className="flex justify-end mt-sm">
+              <button
+                onClick={onFollowup}
+                disabled={followupLoading || answers.every(a => !a.trim())}
+                className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-body text-sm font-semibold shadow-sm hover:shadow-md hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {followupLoading && <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>}
+                Yazdıklarımı Yansıt
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Follow-up Mirroring Card */}
+      {followup && (
+        <div className="bg-tertiary-container rounded-[20px] p-[32px] shadow-sm relative overflow-hidden mt-md animate-[fade-in_0.6s_ease-out_forwards]">
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-tertiary/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="relative z-10 flex flex-col gap-xl">
+            <div className="flex flex-col gap-md">
+              <div className="flex items-center gap-md pb-xs">
+                <span className="material-symbols-outlined text-on-tertiary-container text-[28px]">self_improvement</span>
+                <h2 className="font-section-title text-section-title text-on-tertiary-container">Sana Yansıyanlar</h2>
+              </div>
+              <div className="flex flex-col gap-sm">
+                {followup.mirror.map((m, i) => (
+                  <p key={i} className="font-body text-body text-on-tertiary-container/90 leading-relaxed">
+                    {m}
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="w-full md:w-48 shrink-0 flex justify-center md:justify-end">
-            <button
-              onClick={onReset}
-              className="w-full md:w-auto px-xl py-lg rounded-full bg-surface-container-lowest text-primary font-body text-body font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-sm group"
-            >
-              <span className="material-symbols-outlined text-[20px] group-hover:rotate-180 transition-transform duration-500">refresh</span>
-              <span>Yeni Bir Gün Değerlendir</span>
-            </button>
-          </div>
         </div>
+      )}
+
+      {/* Reset Button (Bottom Center) */}
+      <div className="flex justify-center w-full mt-lg">
+        <button
+          onClick={onReset}
+          className="px-xl py-lg rounded-full bg-surface-container-high text-primary font-body text-body font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-sm group"
+        >
+          <span className="material-symbols-outlined text-[20px] group-hover:rotate-180 transition-transform duration-500">refresh</span>
+          <span>Yeni Bir Gün Değerlendir</span>
+        </button>
       </div>
 
     </div>
