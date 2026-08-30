@@ -1,0 +1,27 @@
+from pydantic import BaseModel, Field, model_validator
+
+class Activity(BaseModel):
+    app_name: str = Field(default="", max_length=120)
+    duration: str = Field(default="", max_length=120)
+    details: str = Field(default="", max_length=1000)
+
+class ReflectRequest(BaseModel):
+    activities: list[Activity] = Field(min_length=1)
+    day_context: str = Field(default="", max_length=4000)
+    
+    @model_validator(mode="after")
+    def _require_named_activity(self) -> "ReflectRequest":
+        if not any(a.app_name.strip() for a in self.activities):
+            raise ValueError("en az bir aktivitede uygulama adi olmali")
+        return self
+
+class Trigger(BaseModel):
+    context: str
+    action: str
+
+class ReflectionResponse(BaseModel):
+    patterns: list[str]
+    triggers: list[Trigger]
+    reflections: list[str]
+    # Modelin veride olmadigi icin bilerek varsaymadigi sey; bos olabilir.
+    not_inferred: str = ""

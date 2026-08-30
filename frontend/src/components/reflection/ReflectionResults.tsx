@@ -1,0 +1,117 @@
+import React from 'react';
+import type { ReflectionData } from '../../types';
+
+interface ReflectionResultsProps {
+  userName: string;
+  data: ReflectionData;
+  onReset: () => void;
+}
+
+export const ReflectionResults: React.FC<ReflectionResultsProps> = ({ userName, data, onReset }) => {
+  return (
+    <div className="flex flex-col w-full h-full pb-xl gap-xl max-w-[1100px] mx-auto animate-[fade-in_0.6s_ease-out_forwards]">
+      
+      {/* Welcome Card */}
+      <div className="bg-primary-container rounded-[20px] p-[32px] shadow-sm relative overflow-hidden mt-xl">
+        <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-tertiary/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div className="relative z-10 flex flex-col gap-sm">
+          <h1 className="font-h1 text-h1 text-on-primary-container">
+            Sevgili {userName.trim() || 'Misafir'}, bugünkü dijital yolculuğunun özeti:
+          </h1>
+          <p className="font-body text-body text-on-primary-container/80">
+            Kendine ayırdığın bu an için teşekkürler. İşte bugünün kısa bir yansıması.
+          </p>
+        </div>
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-xl w-full">
+        {/* Habit Patterns Card */}
+        <div className="bg-surface-container-lowest rounded-[20px] p-[32px] shadow-[0px_10px_30px_rgba(30,41,59,0.04)] flex flex-col gap-lg h-full transition-transform duration-300 hover:-translate-y-1">
+          <div className="flex items-center gap-md pb-md relative">
+            <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center">
+              <span className="material-symbols-outlined text-primary text-[24px]">search</span>
+            </div>
+            <h2 className="font-section-title text-section-title text-on-surface">Alışkanlık Kalıpları</h2>
+            <div className="absolute bottom-0 left-0 w-12 h-[2px] bg-primary/20"></div>
+          </div>
+          <ul className="flex flex-col gap-md">
+            {data.patterns.map((pattern, index) => (
+              <li key={index} className="flex items-start gap-md group">
+                <div className="mt-1 w-2 h-2 rounded-full bg-primary group-hover:scale-150 transition-transform"></div>
+                <p className="font-body text-body text-on-surface-variant leading-relaxed">{pattern}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Possible Triggers Card */}
+        <div className="bg-surface-container-lowest rounded-[20px] p-[32px] shadow-[0px_10px_30px_rgba(30,41,59,0.04)] flex flex-col gap-lg h-full transition-transform duration-300 hover:-translate-y-1">
+          <div className="flex items-center gap-md pb-md relative">
+            <div className="w-12 h-12 rounded-full bg-error-container/50 flex items-center justify-center">
+              <span className="material-symbols-outlined text-error text-[24px]">bolt</span>
+            </div>
+            <h2 className="font-section-title text-section-title text-on-surface">Olası Tetikleyiciler</h2>
+            <div className="absolute bottom-0 left-0 w-12 h-[2px] bg-error/20"></div>
+          </div>
+          <div className="flex flex-col gap-md">
+            {data.triggers.map((trigger, index) => (
+              <div key={index} className="p-4 bg-surface rounded-xl flex items-start gap-md group hover:bg-surface-container-high transition-colors">
+                <span className="material-symbols-outlined text-error/60 mt-1 shrink-0 text-[20px]">psychology</span>
+                <p className="font-body text-body text-on-surface leading-relaxed">
+                  <span className="font-semibold">{trigger.context}</span> olduğunda genellikle <span className="font-semibold text-error/80">{trigger.action.toLowerCase()}</span> eğilimindesin.
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* What the assistant deliberately did not infer */}
+      {data.not_inferred && data.not_inferred.trim() && (
+        <div className="flex items-start gap-md px-lg py-md rounded-xl bg-surface-container-low/60 border border-outline-variant/40">
+          <span className="material-symbols-outlined text-on-surface-variant/70 text-[18px] mt-0.5 shrink-0">visibility_off</span>
+          <p className="font-caption text-caption text-on-surface-variant leading-relaxed">
+            <span className="font-semibold">Bilerek yorumlamadığım:</span> {data.not_inferred}
+          </p>
+        </div>
+      )}
+
+      {/* Mindfulness Questions Card */}
+      <div className="bg-primary-container rounded-[20px] p-[32px] shadow-sm relative overflow-hidden mt-md">
+        <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-white/20 to-transparent pointer-events-none"></div>
+        <div className="flex flex-col md:flex-row gap-xl items-center relative z-10">
+          <div className="flex-1 flex flex-col gap-lg">
+            <div className="flex items-center gap-md pb-xs">
+              <span className="material-symbols-outlined text-on-primary-container text-[28px]">psychiatry</span>
+              <h2 className="font-section-title text-section-title text-on-primary-container">Farkındalık Soruları</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-md w-full">
+              {data.reflections.map((reflection, index) => (
+                <div key={index} className="bg-surface-container-lowest/80 backdrop-blur-sm p-lg rounded-xl flex gap-md items-start">
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <span className="font-body text-primary font-semibold">{index + 1}</span>
+                  </div>
+                  <p className="font-body text-body text-on-surface-variant leading-relaxed pt-1">
+                    {reflection}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="w-full md:w-48 shrink-0 flex justify-center md:justify-end">
+            <button
+              onClick={onReset}
+              className="w-full md:w-auto px-xl py-lg rounded-full bg-surface-container-lowest text-primary font-body text-body font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-sm group"
+            >
+              <span className="material-symbols-outlined text-[20px] group-hover:rotate-180 transition-transform duration-500">refresh</span>
+              <span>Yeni Bir Gün Değerlendir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  );
+};

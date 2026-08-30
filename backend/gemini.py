@@ -1,0 +1,51 @@
+import json
+import logging
+from google import genai
+from google.genai import types
+from config import get_settings
+from prompt import SYSTEM_PROMPT, build_user_content
+from schemas import Activity, ReflectionResponse
+logger = logging.getLogger(__name__)
+
+FALLBACK = ReflectionResponse(
+    patterns=["Girdigin veriyi su an isleyemedik, bu yuzden genel bir yansima sunuyoruz."],
+    triggers=[],
+    reflections=[
+        "Bugun telefona uzandigin anlarda cogunlukla ne hissediyordun?",
+        "Ekrandan uzak kaldigin kisa anlar sana ne hissettirdi?"
+    ],
+    not_inferred=""
+)
+
+async def generate_reflection(activities: list[Activity], day_context: str) -> ReflectionResponse:
+    settings = get_settings()
+
+    if not settings.gemini_api_key:
+        logger.warning("GEMINI_API_KEY bos - fallback donuluyor")
+        return FALLBACK
+
+    user_content = build_user_content(activities, day_context)
+
+    # Client'i her istekte kur: yapimi aginsizdir ve global singleton, httpx
+    # baglanti havuzunu ilk cagrinin event loop'una baglayip sonraki loop'larda
+    # patliyor.
+    client = genai.Client(api_key=settings.gemini_api_key)
+
+    try:
+        response = await client.aio.models.generate_content(
+            model=settings.gemini_model,
+            contents=user_content,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                response_mime_type="application/json",
+                response_schema=ReflectionResponse,
+                temperature=0.7,
+                max_output_tokens=1024,
+            ),
+        )
+        if isinstance(response.parsed, ReflectionResponse):
+            return response.parsed
+        return ReflectionResponse.model_validate(json.loads(response.text))
+    except Exception:
+        logger.exception("Gemini reflection basarisiz - fallback donuluyor")
+        return FALLBACK

@@ -1,0 +1,22 @@
+# dependencies / build
+**/node_modules/
+**/dist/
+**/dist-ssr/
+
+# python
+**/.venv/
+**/__pycache__/
+*.pyc
+**/.pytest_cache/
+
+# env / secrets
+.env
+**/.env
+*.local
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log
