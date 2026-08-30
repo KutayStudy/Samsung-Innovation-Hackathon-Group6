@@ -1,4 +1,4 @@
-export type ViewState = 'INITIAL' | 'LOADING' | 'RESULT';
+export type ViewState = 'INITIAL' | 'LOADING' | 'RESULT' | 'ERROR';
 
 export interface Activity {
   id: string;
@@ -21,4 +21,5 @@ export interface ReflectionData {
 
 export interface FollowupData {
   mirror: string[];
+  closing_question?: string;
 }

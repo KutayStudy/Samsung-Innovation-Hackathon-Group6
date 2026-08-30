@@ -8,19 +8,25 @@ interface ReflectionResultsProps {
   onAnswerChange: (index: number, val: string) => void;
   followup: FollowupData | null;
   followupLoading: boolean;
+  followupError: boolean;
   onFollowup: () => void;
   onReset: () => void;
 }
 
-export const ReflectionResults: React.FC<ReflectionResultsProps> = ({ 
-  userName, data, answers, onAnswerChange, followup, followupLoading, onFollowup, onReset 
+export const ReflectionResults: React.FC<ReflectionResultsProps> = ({
+  userName, data, answers, onAnswerChange, followup, followupLoading, followupError, onFollowup, onReset
 }) => {
+  const followupRef = React.useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1000);
-    return () => clearTimeout(timer);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  React.useEffect(() => {
+    if (followup) {
+      followupRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [followup]);
 
   return (
     <div className="flex flex-col w-full h-full pb-xl gap-xl max-w-[1100px] mx-auto animate-[fade-in_0.6s_ease-out_forwards]">
@@ -125,14 +131,19 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({
           </div>
 
           {!followup && (
-            <div className="flex justify-end mt-sm">
+            <div className="flex flex-col items-end gap-xs mt-sm">
+              {followupError && (
+                <p className="font-caption text-caption text-error">
+                  Yapay zekâya mesaj iletilemedi, lütfen tekrar deneyin.
+                </p>
+              )}
               <button
                 onClick={onFollowup}
                 disabled={followupLoading || answers.every(a => !a.trim())}
                 className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-body text-sm font-semibold shadow-sm hover:shadow-md hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {followupLoading && <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>}
-                Yazdıklarımı Yansıt
+                {followupError ? 'Tekrar Dene' : 'Yazdıklarımı Yansıt'}
               </button>
             </div>
           )}
@@ -141,7 +152,7 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({
 
       {/* Follow-up Mirroring Card */}
       {followup && (
-        <div className="bg-tertiary-container rounded-[20px] p-[32px] shadow-sm relative overflow-hidden mt-md animate-[fade-in_0.6s_ease-out_forwards]">
+        <div ref={followupRef} className="bg-tertiary-container rounded-[20px] p-[32px] shadow-sm relative overflow-hidden mt-md animate-[fade-in_0.6s_ease-out_forwards]">
           <div className="absolute -top-24 -right-24 w-64 h-64 bg-tertiary/10 rounded-full blur-3xl pointer-events-none"></div>
           <div className="relative z-10 flex flex-col gap-xl">
             <div className="flex flex-col gap-md">
@@ -157,6 +168,15 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({
                 ))}
               </div>
             </div>
+
+            {followup.closing_question && followup.closing_question.trim() && (
+              <div className="bg-surface-container-lowest/80 backdrop-blur-sm p-lg rounded-xl border-l-4 border-tertiary/40">
+                <p className="font-caption text-[11px] uppercase tracking-wider text-on-tertiary-container/70 mb-xs">Yanında götür</p>
+                <p className="font-section-title text-section-title text-on-surface leading-relaxed">
+                  {followup.closing_question}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -171,6 +191,11 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({
           <span>Yeni Bir Gün Değerlendir</span>
         </button>
       </div>
+
+      <p className="font-caption text-caption text-on-surface-variant/70 text-center max-w-[560px] mx-auto mt-sm">
+        Bu yansıma bir yapay zekâ tarafından üretildi ve yanılabilir. Tıbbi ya da
+        psikolojik bir değerlendirme değildir; bir hackathon prototipidir.
+      </p>
 
     </div>
   );

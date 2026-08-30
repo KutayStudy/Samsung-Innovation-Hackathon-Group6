@@ -71,10 +71,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ userName, onUserNameCh
     <>
       <div className="pt-xl pb-lg animate-[fade-in_0.6s_ease-out_forwards]">
         <h1 className="font-h1 text-[40px] leading-[48px] tracking-[-0.03em] text-on-surface mb-sm">
-          Dijital Denge
+          Yansı
         </h1>
         <p className="font-body text-[18px] text-on-surface-variant max-w-[600px]">
-          Bugünkü ekran alışkanlıklarına sakin bir göz atalım.
+          Sınav döneminde ekran alışkanlıklarını yargısızca yansıtan bir asistan.
         </p>
       </div>
 

@@ -1,4 +1,4 @@
-# Screen-Time Reflection Assistant
+# Yansı — Screen-Time Reflection Assistant
 
 SIC Generative AI Hackathon — Digital Addiction / Group 6.
 

@@ -7,7 +7,7 @@ from schemas import ReflectRequest, ReflectionResponse, FollowupRequest, Followu
 
 logging.basicConfig(level=logging.INFO)
 
-app = FastAPI(title="Screen-Time Reflection Assistant", version="0.1.0")
+app = FastAPI(title="Yansı", version="0.1.0")
 
 _settings = get_settings()
 app.add_middleware(

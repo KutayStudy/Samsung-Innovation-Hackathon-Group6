@@ -27,8 +27,8 @@ class ReflectionResponse(BaseModel):
     not_inferred: str = ""
 
 class AnswerPair(BaseModel):
-    question: str
-    answer: str
+    question: str = Field(max_length=500)
+    answer: str = Field(max_length=2000)
 
 class FollowupRequest(BaseModel):
     activities: list[Activity] = Field(min_length=1)
@@ -37,3 +37,4 @@ class FollowupRequest(BaseModel):
 
 class FollowupResponse(BaseModel):
     mirror: list[str]
+    closing_question: str = ""

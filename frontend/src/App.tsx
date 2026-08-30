@@ -41,6 +41,7 @@ function App() {
   const [answers, setAnswers] = useState<string[]>([]);
   const [followup, setFollowup] = useState<FollowupData | null>(null);
   const [followupLoading, setFollowupLoading] = useState(false);
+  const [followupError, setFollowupError] = useState(false);
 
   const handleAddActivity = () => {
     const newId = Date.now().toString();
@@ -74,13 +75,12 @@ function App() {
       setResult(res);
       setAnswers(Array(res.reflections.length).fill(''));
       setFollowup(null);
+      setFollowupError(false);
+      setViewState('RESULT');
     } catch (err) {
-      console.error('Reflect API hatasi, fallback gosteriliyor:', err);
-      setResult(MOCK_RESULT);
-      setAnswers(Array(MOCK_RESULT.reflections.length).fill(''));
-      setFollowup(null);
+      console.error('Reflect API hatasi:', err);
+      setViewState('ERROR');
     }
-    setViewState('RESULT');
   };
 
   const handleReset = () => {
@@ -92,10 +92,12 @@ function App() {
     setAnswers([]);
     setFollowup(null);
     setFollowupLoading(false);
+    setFollowupError(false);
   };
 
   const handleFollowup = async () => {
     setFollowupLoading(true);
+    setFollowupError(false);
     try {
       const pairs = result.reflections
         .map((q, i) => ({ question: q, answer: (answers[i] ?? '').trim() }))
@@ -103,6 +105,7 @@ function App() {
       setFollowup(await fetchFollowup(activities, dailyContext, pairs));
     } catch (e) {
       console.error(e);
+      setFollowupError(true);
     }
     setFollowupLoading(false);
   };
@@ -156,9 +159,30 @@ function App() {
                 }}
                 followup={followup}
                 followupLoading={followupLoading}
+                followupError={followupError}
                 onFollowup={handleFollowup}
                 onReset={handleReset}
               />
+            </div>
+          )}
+
+          {viewState === 'ERROR' && (
+            <div className="flex flex-1 items-center justify-center px-container-padding">
+              <div className="max-w-[440px] w-full bg-surface-container-lowest rounded-[20px] p-[32px] shadow-sm flex flex-col items-center text-center gap-md">
+                <div className="w-12 h-12 rounded-full bg-error-container/50 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-error text-[24px]">cloud_off</span>
+                </div>
+                <h2 className="font-section-title text-section-title text-on-surface">Yapay zekâya mesaj iletilemedi</h2>
+                <p className="font-body text-body text-on-surface-variant">
+                  Lütfen sayfayı yenileyip tekrar deneyin.
+                </p>
+                <button
+                  onClick={handleAnalyze}
+                  className="mt-sm px-xl py-md rounded-full bg-primary-container text-on-primary-container font-body text-body font-semibold hover:bg-primary-fixed transition-all"
+                >
+                  Tekrar Dene
+                </button>
+              </div>
             </div>
           )}
         </main>

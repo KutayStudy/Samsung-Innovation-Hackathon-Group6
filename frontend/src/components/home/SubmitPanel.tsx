@@ -40,6 +40,9 @@ export const SubmitPanel: React.FC<SubmitPanelProps> = ({ onAnalyze, isLoading }
               </>
             )}
           </button>
+          <p className="font-caption text-caption text-on-primary/60 mt-md leading-relaxed">
+            Girdiğin metin analiz için Google Gemini'ye gönderilir; tarafımızca saklanmaz.
+          </p>
         </div>
       </div>
     </div>

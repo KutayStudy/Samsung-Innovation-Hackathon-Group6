@@ -1,4 +1,4 @@
-# Dijital Denge Asistanı - Tasarım Sistemi (DESIGN.md)
+# Yansı - Tasarım Sistemi (DESIGN.md)
 
 Bu doküman, uygulamanın UI/UX standartlarını, Tailwind CSS konfigürasyonunu ve bileşen hiyerarşisini belirler. Tüm geliştirmeler bu kurallara sadık kalınarak yapılmalıdır.
 

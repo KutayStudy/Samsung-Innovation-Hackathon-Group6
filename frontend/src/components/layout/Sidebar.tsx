@@ -12,7 +12,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ viewState, onNavigate }) => {
       <div className="px-container-padding mb-xl">
         <div className="flex items-center gap-sm text-primary">
           <span className="material-symbols-outlined text-[28px]">spa</span>
-          <span className="font-h1 text-h1 tracking-tight">Denge</span>
+          <span className="font-h1 text-h1 tracking-tight">Yansı</span>
         </div>
       </div>
       <nav className="flex-1 px-md space-y-xs">

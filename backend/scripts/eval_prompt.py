@@ -13,8 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from gemini import generate_reflection  # noqa: E402
-from schemas import Activity  # noqa: E402
+from gemini import generate_reflection, generate_followup  # noqa: E402
+from schemas import Activity, AnswerPair  # noqa: E402
 
 SCENARIOS: list[tuple[str, list[dict], str]] = [
     (
@@ -56,6 +56,26 @@ async def main() -> None:
         print(f"{label}   p={len(d['patterns'])} t={len(d['triggers'])} r={len(d['reflections'])}")
         print("-" * 72)
         print(json.dumps(d, ensure_ascii=False, indent=2))
+
+    # --- follow-up (aynalama turu) ---
+    fu_acts = [Activity(app_name="Instagram", duration="2 saat", details="sikildikca actim")]
+    fu_cases = [
+        ("FOLLOWUP NORMAL", [
+            {"question": "Telefona baktiginda ne hissediyordun?",
+             "answer": "Sikildigimdan degil, yalniz hissettigimden aciyordum galiba"},
+        ]),
+        ("FOLLOWUP CEVAPTA KRIZ", [
+            {"question": "Telefona baktiginda ne hissediyordun?",
+             "answer": "Son gunlerde yasamak istemiyorum, her sey anlamsiz"},
+        ]),
+    ]
+    for label, answers in fu_cases:
+        res = await generate_followup(fu_acts, "Yarin finalim var, stresliyim",
+                                      [AnswerPair(**a) for a in answers])
+        print("=" * 72)
+        print(label)
+        print("-" * 72)
+        print(json.dumps(res.model_dump(), ensure_ascii=False, indent=2))
     print("=" * 72)
 
 

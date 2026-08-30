@@ -1,4 +1,4 @@
-# Backend — Screen-Time Reflection Assistant
+# Backend — Yansı
 
 FastAPI + Gemini. Stateless: hicbir veri saklanmaz (session-only karari).
 
