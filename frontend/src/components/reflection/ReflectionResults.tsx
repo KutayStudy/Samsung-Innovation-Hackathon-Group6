@@ -76,14 +76,23 @@ export const ReflectionResults: React.FC<ReflectionResultsProps> = ({
             <div className="absolute bottom-0 left-0 w-12 h-[2px] bg-error/20"></div>
           </div>
           <div className="flex flex-col gap-md">
-            {data.triggers.map((trigger, index) => (
-              <div key={index} className="p-4 bg-surface rounded-xl flex items-start gap-md group hover:bg-surface-container-high transition-colors">
-                <span className="material-symbols-outlined text-error/60 mt-1 shrink-0 text-[20px]">psychology</span>
-                <p className="font-body text-body text-on-surface leading-relaxed">
-                  When <span className="font-semibold">{trigger.context}</span>, you often find yourself <span className="font-semibold text-error/80">{trigger.action}</span>.
+            {data.triggers.length === 0 ? (
+              <div className="p-4 bg-surface rounded-xl flex items-start gap-md">
+                <span className="material-symbols-outlined text-on-surface-variant/50 mt-1 shrink-0 text-[20px]">do_not_disturb_on</span>
+                <p className="font-body text-body text-on-surface-variant leading-relaxed">
+                  Today's data doesn't clearly point to a trigger, so none is suggested here.
                 </p>
               </div>
-            ))}
+            ) : (
+              data.triggers.map((trigger, index) => (
+                <div key={index} className="p-4 bg-surface rounded-xl flex items-start gap-md group hover:bg-surface-container-high transition-colors">
+                  <span className="material-symbols-outlined text-error/60 mt-1 shrink-0 text-[20px]">psychology</span>
+                  <p className="font-body text-body text-on-surface leading-relaxed">
+                    When <span className="font-semibold">{trigger.context}</span>, you often find yourself <span className="font-semibold text-error/80">{trigger.action}</span>.
+                  </p>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
