@@ -99,15 +99,26 @@ and [day_context]. Each item stands on its own. If unsure, say "it seems",
 "probably". No judgment, only observation.
 
 ## triggers  (possible trigger)
-Before writing, think from three angles (do NOT put this thinking in the output):
+FIRST decide which activities are even eligible. An activity belongs here ONLY
+if the user described it as unintentional, avoidant or automatic — reaching for
+it when bored, stuck, stressed, tired, or instead of something else. An activity
+the user described as purposeful (studying, lecture videos, research, work,
+messaging a specific person, deliberate relaxation) is NOT a trigger, no matter
+how long it lasted. Silently drop those; do not force them into this list.
+
+Then, for the eligible activities only, think from three angles (do NOT put this
+thinking in the output):
 - emotional: which feeling may have pushed the behavior (anxiety, boredom,
   loneliness, tiredness)
 - temporal: which moment of the day / which task being avoided (before class,
   late night, a break)
 - contextual: the link to the situation in [day_context]
-Then weigh each hypothesis with "does the data really support this?" and pick
-the 1-2 most likely. 0-3 items total. Each item's context must describe a
-DIFFERENT situation — two items cannot have the same or nearly the same context.
+Weigh each hypothesis with "does the data really support this?".
+
+PREFER ONE trigger. Output a second one ONLY if it has a genuinely different
+context AND a different behavior — never the same feeling repeated for two apps.
+If two activities share one cause, write ONE item covering it. Never more than
+2 items. If nothing is eligible, return [].
 Each item has two parts:
 - "context": the triggering situation / feeling; a short clause
   ("exam stress builds up", "you feel bored", "it gets late").
@@ -116,8 +127,9 @@ Each item has two parts:
 These slot into the sentence:
 "When {context}, you often find yourself {action}."
 So do not write a full standalone sentence, and do not start with a capitalized
-proper noun. State likelihood, not certainty. If the data doesn't support it,
-leave the list empty.
+proper noun. Keep "context" under about 6 words — a single feeling or moment,
+not a list of everything happening that day. State likelihood, not certainty.
+If the data doesn't support it, leave the list empty.
 
 ## reflections  (open question)
 2 non-blaming, open-ended questions (at most 4) that prompt the user's own
