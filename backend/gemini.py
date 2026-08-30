@@ -9,32 +9,33 @@ from schemas import Activity, ReflectionResponse, FollowupResponse, AnswerPair
 logger = logging.getLogger(__name__)
 
 FALLBACK = ReflectionResponse(
-    patterns=["Girdigin veriyi su an isleyemedik, bu yuzden genel bir yansima sunuyoruz."],
+    patterns=["We couldn't process your input right now, so here's a general reflection."],
     triggers=[],
     reflections=[
-        "Bugun telefona uzandigin anlarda cogunlukla ne hissediyordun?",
-        "Ekrandan uzak kaldigin kisa anlar sana ne hissettirdi?"
+        "In the moments you reached for your phone today, what were you mostly feeling?",
+        "How did the short screen-free moments feel to you?",
     ],
-    not_inferred=""
+    not_inferred="",
 )
+
 
 async def generate_reflection(activities: list[Activity], day_context: str) -> ReflectionResponse:
     settings = get_settings()
 
-    # 1. katman: deterministik kriz kontrolu - Gemini'ye hic gitme.
+    # Layer 1: deterministic crisis check - do not call Gemini at all.
     if contains_crisis_signal(day_context, *(a.details for a in activities)):
-        logger.info("Kriz sinyali tespit edildi (reflect) - guvenli yanit donuluyor")
+        logger.info("Crisis signal detected (reflect) - returning safe response")
         return CRISIS_REFLECTION
 
     if not settings.gemini_api_key:
-        logger.warning("GEMINI_API_KEY bos - fallback donuluyor")
+        logger.warning("GEMINI_API_KEY empty - returning fallback")
         return FALLBACK
 
     user_content = build_user_content(activities, day_context)
 
-    # Client'i her istekte kur: yapimi aginsizdir ve global singleton, httpx
-    # baglanti havuzunu ilk cagrinin event loop'una baglayip sonraki loop'larda
-    # patliyor.
+    # Build the client per request: construction is network-free, and a global
+    # singleton binds the httpx connection pool to the first call's event loop
+    # and then breaks on later loops.
     client = genai.Client(api_key=settings.gemini_api_key)
 
     try:
@@ -53,24 +54,26 @@ async def generate_reflection(activities: list[Activity], day_context: str) -> R
             return response.parsed
         return ReflectionResponse.model_validate(json.loads(response.text))
     except Exception:
-        logger.exception("Gemini reflection basarisiz - fallback donuluyor")
+        logger.exception("Gemini reflection failed - returning fallback")
         return FALLBACK
 
+
 FOLLOWUP_FALLBACK = FollowupResponse(
-    mirror=["Verilerini islerken ufak bir sorun yasadik ama duyduklarinin degerli oldugunu bilmeni isteriz."],
-    closing_question="Bugun kendine dair fark ettigin bir sey oldu mu?"
+    mirror=["We hit a small problem processing your input, but we want you to know what you shared matters."],
+    closing_question="Was there anything you noticed about yourself today?",
 )
+
 
 async def generate_followup(activities: list[Activity], day_context: str, answers: list[AnswerPair]) -> FollowupResponse:
     settings = get_settings()
 
-    # 1. katman: deterministik kriz kontrolu - cevaplarda da tara.
+    # Layer 1: deterministic crisis check - also scan the answers.
     if contains_crisis_signal(day_context, *(a.answer for a in answers)):
-        logger.info("Kriz sinyali tespit edildi (followup) - guvenli yanit donuluyor")
+        logger.info("Crisis signal detected (followup) - returning safe response")
         return CRISIS_FOLLOWUP
 
     if not settings.gemini_api_key:
-        logger.warning("GEMINI_API_KEY bos - followup fallback donuluyor")
+        logger.warning("GEMINI_API_KEY empty - returning followup fallback")
         return FOLLOWUP_FALLBACK
 
     user_content = build_followup_user_content(activities, day_context, answers)
@@ -92,5 +95,5 @@ async def generate_followup(activities: list[Activity], day_context: str, answer
             return response.parsed
         return FollowupResponse.model_validate(json.loads(response.text))
     except Exception:
-        logger.exception("Gemini followup basarisiz - fallback donuluyor")
+        logger.exception("Gemini followup failed - returning fallback")
         return FOLLOWUP_FALLBACK

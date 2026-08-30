@@ -13,7 +13,7 @@ export const ContextInput: React.FC<ContextInputProps> = ({
   selectedMoods,
   onToggleMood,
 }) => {
-  const MOODS = ['Yorucu', 'Sakin', 'Üretken', 'Stresli'];
+  const MOODS = ['Draining', 'Calm', 'Productive', 'Stressful'];
 
   return (
     <div className="col-span-12 lg:col-span-8">
@@ -22,15 +22,15 @@ export const ContextInput: React.FC<ContextInputProps> = ({
           <div className="w-10 h-10 rounded-full bg-tertiary-container flex items-center justify-center">
             <span className="material-symbols-outlined text-on-tertiary-container text-[20px]">wb_sunny</span>
           </div>
-          <h2 className="font-section-title text-[22px] text-on-surface">Günün Özeti</h2>
+          <h2 className="font-section-title text-[22px] text-on-surface">Your Day</h2>
         </div>
         <label className="font-body text-body text-on-surface-variant mb-md block" htmlFor="dailyContext">
-          Bugün senin için önemli, yorucu veya farklı bir şey oldu mu? (Duygu durumun ekran süreni etkiler.)
+          Did anything important, tiring, or different happen today? (Your mood affects your screen time.)
         </label>
         <textarea
           id="dailyContext"
           rows={4}
-          placeholder="Bugün işte biraz stresliydim, o yüzden sosyal medyada daha çok vakit geçirdim..."
+          placeholder="I was a bit stressed today, so I spent more time on social media..."
           value={dailyContext}
           onChange={(e) => onContextChange(e.target.value)}
           className="w-full flex-1 bg-background text-on-surface font-body text-body p-lg rounded-xl resize-none focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0px_4px_24px_rgba(30,41,59,0.06)] transition-all placeholder-on-surface-variant/40"

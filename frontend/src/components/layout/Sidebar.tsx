@@ -12,7 +12,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ viewState, onNavigate }) => {
       <div className="px-container-padding mb-xl">
         <div className="flex items-center gap-sm text-primary">
           <span className="material-symbols-outlined text-[28px]">spa</span>
-          <span className="font-h1 text-h1 tracking-tight">Yansı</span>
+          <span className="font-h1 text-h1 tracking-tight">ScreenReflekt</span>
         </div>
       </div>
       <nav className="flex-1 px-md space-y-xs">
@@ -27,7 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ viewState, onNavigate }) => {
           <span className="material-symbols-outlined mr-md transition-transform group-hover:scale-110">
             edit_note
           </span>
-          <span className="font-body text-body">Girdi</span>
+          <span className="font-body text-body">Input</span>
         </button>
         <button
           onClick={() => viewState === 'RESULT' && onNavigate('RESULT')}
@@ -40,13 +40,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ viewState, onNavigate }) => {
           <span className="material-symbols-outlined mr-md transition-transform group-hover:scale-110">
             self_improvement
           </span>
-          <span className="font-body text-body">Yansıma</span>
+          <span className="font-body text-body">Reflection</span>
         </button>
       </nav>
       <div className="px-md mt-auto">
         <div className="p-lg bg-tertiary-container/30 rounded-xl mb-lg">
           <p className="text-caption font-caption text-on-tertiary-container text-left">
-            Dijital huzurunuz için küçük bir adım.
+            A small step toward digital calm.
           </p>
         </div>
       </div>

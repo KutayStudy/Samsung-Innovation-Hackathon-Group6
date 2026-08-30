@@ -20,11 +20,11 @@ export const ActivityRow: React.FC<ActivityRowProps> = ({ activity, onChange, on
         </button>
         <div className="col-span-1 md:col-span-3">
           <label className="block font-caption text-[11px] uppercase tracking-wider text-on-surface-variant mb-xs ml-sm">
-            Uygulama Adı
+            App Name
           </label>
           <input
             type="text"
-            placeholder="Örn: Instagram"
+            placeholder="e.g. Instagram"
             value={activity.app_name}
             onChange={(e) => onChange(activity.id, 'app_name', e.target.value)}
             className="w-full bg-surface-container-low text-on-surface font-body text-body py-sm px-md rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary/30 transition-all"
@@ -32,12 +32,12 @@ export const ActivityRow: React.FC<ActivityRowProps> = ({ activity, onChange, on
         </div>
         <div className="col-span-1 md:col-span-3">
           <label className="block font-caption text-[11px] uppercase tracking-wider text-on-surface-variant mb-xs ml-sm">
-            Harcanan Süre
+            Time Spent
           </label>
           <div className="relative">
             <input
               type="text"
-              placeholder="Örn: 45 dk"
+              placeholder="e.g. 45 min"
               value={activity.duration}
               onChange={(e) => onChange(activity.id, 'duration', e.target.value)}
               className="w-full bg-surface-container-low text-on-surface font-body text-body py-sm px-md pl-10 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary/30 transition-all"
@@ -49,11 +49,11 @@ export const ActivityRow: React.FC<ActivityRowProps> = ({ activity, onChange, on
         </div>
         <div className="col-span-1 md:col-span-6">
           <label className="block font-caption text-[11px] uppercase tracking-wider text-on-surface-variant mb-xs ml-sm">
-            Ne Yaptın? <span className="text-[10px] normal-case opacity-70">(Opsiyonel)</span>
+            What did you do? <span className="text-[10px] normal-case opacity-70">(Optional)</span>
           </label>
           <input
             type="text"
-            placeholder="Sadece kaydırdım, araştırma yaptım, sohbet ettim..."
+            placeholder="Just scrolled, did research, chatted..."
             value={activity.details}
             onChange={(e) => onChange(activity.id, 'details', e.target.value)}
             className="w-full bg-surface-container-low text-on-surface font-body text-body py-sm px-md rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary/30 transition-all"

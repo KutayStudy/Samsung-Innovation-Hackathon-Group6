@@ -14,9 +14,9 @@ export const SubmitPanel: React.FC<SubmitPanelProps> = ({ onAnalyze, isLoading }
         
         <div className="relative z-10 mb-xl">
           <span className="material-symbols-outlined text-primary-fixed text-[48px] mb-md block">psychiatry</span>
-          <h3 className="font-h1 text-h1 text-on-primary mb-sm leading-tight">Hazır mısın?</h3>
+          <h3 className="font-h1 text-h1 text-on-primary mb-sm leading-tight">Ready?</h3>
           <p className="font-body text-[16px] text-on-primary/80 leading-relaxed">
-            Girdiğin verilerle dijital ayak izini inceleyip, daha dengeli bir yarın için yansıma oluşturacağız.
+            We'll look at the day you described and build a short, non-judgmental reflection from it.
           </p>
         </div>
         
@@ -30,18 +30,18 @@ export const SubmitPanel: React.FC<SubmitPanelProps> = ({ onAnalyze, isLoading }
           >
             {isLoading ? (
               <>
-                <span>Analiz Ediliyor...</span>
+                <span>Analyzing...</span>
                 <span className="material-symbols-outlined ml-sm animate-spin">sync</span>
               </>
             ) : (
               <>
-                <span>Yansımayı Gör</span>
+                <span>See My Reflection</span>
                 <span className="material-symbols-outlined ml-sm transition-transform group-hover/btn:translate-x-1">arrow_forward</span>
               </>
             )}
           </button>
           <p className="font-caption text-caption text-on-primary/60 mt-md leading-relaxed">
-            Girdiğin metin analiz için Google Gemini'ye gönderilir; tarafımızca saklanmaz.
+            Your text is sent to Google Gemini for analysis; we don't store it.
           </p>
         </div>
       </div>

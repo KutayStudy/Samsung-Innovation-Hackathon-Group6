@@ -9,27 +9,18 @@ import { ReflectionResults } from './components/reflection/ReflectionResults';
 import { fetchReflection, fetchFollowup } from './api/reflect';
 import type { ViewState, Activity, ReflectionData, FollowupData } from './types';
 
-// Mock Data
-const MOCK_RESULT: ReflectionData = {
-  patterns: [
-    "Sabah saatlerinde sosyal medya kullanımı yoğunlaşıyor, bu da güne odaklanmayı zorlaştırıyor olabilir.",
-    "Öğleden sonra gelen bildirimler, derin çalışma seanslarını kesintiye uğratıyor.",
-    "Akşam yatmadan önceki ekran süresi, uyku kaliteni etkiliyor gibi görünüyor."
-  ],
-  triggers: [
-    { context: "Stresli anlar", action: "Haber akışında kaybolma" },
-    { context: "Yorgunluk", action: "Pasif video izleme" }
-  ],
-  reflections: [
-    "Bu alışkanlıkları değiştirmek için bugün atabileceğin en küçük, en kolay adım ne olurdu?",
-    "Ekransız geçirdiğin 10 dakika sana ne hissettirirdi?"
-  ],
-  not_inferred: "Uygulamaları günün hangi saatinde açtığın belli olmadığı için zamana dayalı bir örüntüden söz etmedim."
+// Seed value for `result` state; never rendered (RESULT view is only reached
+// after a successful fetch).
+const EMPTY_RESULT: ReflectionData = {
+  patterns: [],
+  triggers: [],
+  reflections: [],
+  not_inferred: '',
 };
 
 function App() {
   const [viewState, setViewState] = useState<ViewState>('INITIAL');
-  const [result, setResult] = useState<ReflectionData>(MOCK_RESULT);
+  const [result, setResult] = useState<ReflectionData>(EMPTY_RESULT);
 
   // State for Inputs
   const [userName, setUserName] = useState('');
@@ -78,7 +69,7 @@ function App() {
       setFollowupError(false);
       setViewState('RESULT');
     } catch (err) {
-      console.error('Reflect API hatasi:', err);
+      console.error('Reflect API error:', err);
       setViewState('ERROR');
     }
   };
@@ -172,15 +163,15 @@ function App() {
                 <div className="w-12 h-12 rounded-full bg-error-container/50 flex items-center justify-center">
                   <span className="material-symbols-outlined text-error text-[24px]">cloud_off</span>
                 </div>
-                <h2 className="font-section-title text-section-title text-on-surface">Yapay zekâya mesaj iletilemedi</h2>
+                <h2 className="font-section-title text-section-title text-on-surface">Couldn't reach the AI</h2>
                 <p className="font-body text-body text-on-surface-variant">
-                  Lütfen sayfayı yenileyip tekrar deneyin.
+                  Please refresh the page and try again.
                 </p>
                 <button
                   onClick={handleAnalyze}
                   className="mt-sm px-xl py-md rounded-full bg-primary-container text-on-primary-container font-body text-body font-semibold hover:bg-primary-fixed transition-all"
                 >
-                  Tekrar Dene
+                  Try Again
                 </button>
               </div>
             </div>

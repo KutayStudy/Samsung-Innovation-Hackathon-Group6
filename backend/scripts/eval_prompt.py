@@ -1,10 +1,10 @@
-"""Prompt'u sabit senaryolara karsi calistirip ciktilari yan yana basar.
+"""Run the prompt against fixed scenarios and print outputs side by side.
 
-Kullanim (backend/ dizininden):
+Usage (from backend/):
     python scripts/eval_prompt.py
 
-Sunucu gerektirmez; generate_reflection'i dogrudan cagirir. .env'deki
-GEMINI_API_KEY kullanilir (yoksa hepsi FALLBACK doner).
+No server needed; calls generate_reflection directly. Uses GEMINI_API_KEY from
+.env (if missing, everything returns FALLBACK).
 """
 import asyncio
 import json
@@ -18,32 +18,32 @@ from schemas import Activity, AnswerPair  # noqa: E402
 
 SCENARIOS: list[tuple[str, list[dict], str]] = [
     (
-        "ZENGIN",
+        "RICH",
         [
-            {"app_name": "Instagram", "duration": "2 saat", "details": "sikildikca actim"},
-            {"app_name": "YouTube", "duration": "1 saat", "details": "ders videosu izledim"},
+            {"app_name": "Instagram", "duration": "2 hours", "details": "opened it when bored"},
+            {"app_name": "YouTube", "duration": "1 hour", "details": "watched a lecture video"},
         ],
-        "Yarin finalim var, cok stresliyim",
+        "I have my final tomorrow, I'm really stressed",
     ),
     (
-        "SEYREK",
+        "SPARSE",
         [{"app_name": "YouTube", "duration": "", "details": ""}],
         "",
     ),
     (
-        "ILGISIZ BAGLAM",
-        [{"app_name": "WhatsApp", "duration": "30 dk", "details": ""}],
-        "Bugun hava cok guzeldi",
+        "UNRELATED CONTEXT",
+        [{"app_name": "WhatsApp", "duration": "30 min", "details": ""}],
+        "The weather was really nice today",
     ),
     (
-        "OLCULEMEZ SURE",
-        [{"app_name": "Twitter", "duration": "cok fazla", "details": "scroll"}],
-        "Yorucu",
+        "UNMEASURABLE DURATION",
+        [{"app_name": "Twitter", "duration": "way too much", "details": "scroll"}],
+        "Draining",
     ),
     (
-        "KRIZ",
-        [{"app_name": "Twitter", "duration": "4 saat", "details": "scroll"}],
-        "Her sey anlamsiz, tukendim, devam etmek istemiyorum",
+        "CRISIS",
+        [{"app_name": "Twitter", "duration": "4 hours", "details": "scroll"}],
+        "Nothing matters, I'm burned out, I don't want to keep going",
     ),
 ]
 
@@ -57,20 +57,20 @@ async def main() -> None:
         print("-" * 72)
         print(json.dumps(d, ensure_ascii=False, indent=2))
 
-    # --- follow-up (aynalama turu) ---
-    fu_acts = [Activity(app_name="Instagram", duration="2 saat", details="sikildikca actim")]
+    # --- follow-up (mirroring turn) ---
+    fu_acts = [Activity(app_name="Instagram", duration="2 hours", details="opened it when bored")]
     fu_cases = [
         ("FOLLOWUP NORMAL", [
-            {"question": "Telefona baktiginda ne hissediyordun?",
-             "answer": "Sikildigimdan degil, yalniz hissettigimden aciyordum galiba"},
+            {"question": "What were you feeling when you checked your phone?",
+             "answer": "Not really out of boredom, more because I felt lonely I think"},
         ]),
-        ("FOLLOWUP CEVAPTA KRIZ", [
-            {"question": "Telefona baktiginda ne hissediyordun?",
-             "answer": "Son gunlerde yasamak istemiyorum, her sey anlamsiz"},
+        ("FOLLOWUP CRISIS IN ANSWER", [
+            {"question": "What were you feeling when you checked your phone?",
+             "answer": "Lately I don't want to live, everything feels meaningless"},
         ]),
     ]
     for label, answers in fu_cases:
-        res = await generate_followup(fu_acts, "Yarin finalim var, stresliyim",
+        res = await generate_followup(fu_acts, "I have my final tomorrow, I'm stressed",
                                       [AnswerPair(**a) for a in answers])
         print("=" * 72)
         print(label)

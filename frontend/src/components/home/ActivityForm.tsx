@@ -21,10 +21,10 @@ export const ActivityForm: React.FC<ActivityFormProps> = ({
       <div className="flex items-end justify-between mb-xl">
         <div>
           <h2 className="font-section-title text-[24px] leading-[32px] text-on-surface mb-xs">
-            Bugün hangi uygulamalardaydın?
+            Which apps were you on today?
           </h2>
           <p className="font-body text-body text-on-surface-variant">
-            Zamanını nerelere ayırdığını objektifçe not edelim.
+            Let's note where your time went, matter-of-factly.
           </p>
         </div>
       </div>
@@ -43,7 +43,7 @@ export const ActivityForm: React.FC<ActivityFormProps> = ({
         className="mt-lg flex items-center justify-center w-full py-md rounded-xl bg-transparent text-primary font-body text-[16px] font-semibold hover:bg-primary-container/10 transition-colors border border-dashed border-primary/30"
       >
         <span className="material-symbols-outlined mr-sm">add</span>
-        Başka Bir Aktivite Ekle
+        Add Another Activity
       </button>
     </div>
   );

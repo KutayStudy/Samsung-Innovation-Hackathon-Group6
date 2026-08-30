@@ -1,18 +1,18 @@
-# Backend — Yansı
+# Backend — ScreenReflekt
 
-FastAPI + Gemini. Stateless: hicbir veri saklanmaz (session-only karari).
+FastAPI + Gemini. Stateless: nothing is stored (session-only).
 
-## Kurulum
+## Setup
 
 ```bash
 cd backend
 python -m venv .venv
 .venv\Scripts\activate        # Windows PowerShell:  .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env        # sonra .env icine GEMINI_API_KEY yaz
+copy .env.example .env        # then put GEMINI_API_KEY in .env
 ```
 
-## Calistirma
+## Run
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -21,58 +21,61 @@ uvicorn main:app --reload --port 8000
 - Swagger UI: http://localhost:8000/docs
 - Health: http://localhost:8000/health
 
-## Test
+## Tests
 
 ```bash
 pytest
 ```
 
-Testler gercek Gemini cagrisi yapmaz (`generate_reflection` monkeypatch'lenir).
+Tests do not call the real Gemini API (`generate_reflection` / `generate_followup`
+are monkeypatched; the deterministic crisis tests need neither a key nor Gemini).
+
+`python scripts/eval_prompt.py` runs the prompt against fixed scenarios against
+the real API (needs `GEMINI_API_KEY`).
 
 ## API
 
 ### `POST /reflect`
 
-İstek:
+Request:
 
 ```json
 {
   "activities": [
-    { "app_name": "Instagram", "duration": "2 saat", "details": "kesfette gezdim" },
-    { "app_name": "TikTok", "duration": "1 saat", "details": "sikildigim icin actim" }
+    { "app_name": "Instagram", "duration": "2 hours", "details": "browsed explore" }
   ],
-  "day_context": "Sinavim vardi, kotu gecti"
+  "day_context": "I had an exam and it went badly"
 }
 ```
 
-Yanit:
+Response:
 
 ```json
 {
   "patterns": ["..."],
   "triggers": [{ "context": "...", "action": "..." }],
-  "reflections": ["..."]
+  "reflections": ["..."],
+  "not_inferred": "..."
 }
 ```
 
-- Bos `activities` veya isimsiz aktivite → `422`.
-- Gemini cagrisi basarisiz / JSON bozuk → `200` + sabit guvenli fallback (bkz. `gemini.py` FALLBACK).
-- İsim (`userName`) backend'e hic gonderilmez.
+### `POST /reflect/followup`
 
-### curl
+Request adds `"answers": [{ "question": "...", "answer": "..." }]`.
+Response: `{ "mirror": ["..."], "closing_question": "..." }`.
 
-```bash
-curl -X POST http://localhost:8000/reflect \
-  -H "Content-Type: application/json" \
-  -d "{\"activities\":[{\"app_name\":\"Instagram\",\"duration\":\"2 saat\",\"details\":\"kesfet\"}],\"day_context\":\"Sinavim vardi\"}"
-```
+- Empty `activities` or an unnamed activity → `422`.
+- Gemini call fails / JSON malformed → `200` + fixed safe fallback (see `gemini.py`).
+- A crisis phrase in the input short-circuits before Gemini (see `crisis.py`).
+- The user's name is never sent to the backend.
 
-## Dosyalar
+## Files
 
-| Dosya | Sorumluluk |
+| File | Responsibility |
 |---|---|
-| `main.py` | FastAPI app, CORS, route'lar |
-| `schemas.py` | Pydantic istek/yanit modelleri + validation |
-| `prompt.py` | RGCCSO sablonu + yapilandirilmis girdiyi metne cevirme |
-| `gemini.py` | Gemini client, JSON garantisi, fallback |
-| `config.py` | .env'den ayarlar |
+| `main.py` | FastAPI app, CORS, routes |
+| `schemas.py` | Pydantic request/response models + validation |
+| `prompt.py` | System prompts + turning the structured request into model input |
+| `gemini.py` | Gemini client, JSON guarantee, fallback |
+| `crisis.py` | Deterministic crisis-signal check + fixed safe responses |
+| `config.py` | Settings from .env |

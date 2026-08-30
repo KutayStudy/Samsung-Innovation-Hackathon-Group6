@@ -1,26 +1,27 @@
-# Yansı — Screen-Time Reflection Assistant
+# ScreenReflekt — Screen-Time Reflection Assistant
 
 SIC Generative AI Hackathon — Digital Addiction / Group 6.
 
-Kullanicinin kendi anlattigi ekran kullanimindan, yargilamadan oruntu ve
-olasi tetikleyicileri yansitan asistan. Tani koymaz, terapist degildir.
+An assistant that reflects patterns and possible triggers back from the screen
+use the user described themselves, without judging. It does not diagnose and is
+not a therapist.
 
-## Yapi
+## Structure
 
 ```
 .
-├─ frontend/   React + TypeScript + Vite + Tailwind (Samet)
-└─ backend/    FastAPI + Gemini (Kutay)
+├─ frontend/   React + TypeScript + Vite + Tailwind
+└─ backend/    FastAPI + Gemini
 ```
 
-## Calistirma
+## Running
 
-**Backend** (bkz. [backend/README.md](backend/README.md)):
+**Backend** (see [backend/README.md](backend/README.md)):
 ```bash
 cd backend
 python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env          # GEMINI_API_KEY doldur
+copy .env.example .env          # fill in GEMINI_API_KEY
 uvicorn main:app --reload --port 8000
 ```
 
@@ -30,7 +31,7 @@ cd frontend
 npm install
 npm run dev                     # http://localhost:5173
 ```
-`frontend/.env` icine `VITE_API_BASE=http://localhost:8000`.
+Put `VITE_API_BASE=http://localhost:8000` in `frontend/.env`.
 
 ## API
 
@@ -39,19 +40,25 @@ npm run dev                     # http://localhost:5173
 ```json
 {
   "activities": [
-    { "app_name": "Instagram", "duration": "2 saat", "details": "kesfette gezdim" }
+    { "app_name": "Instagram", "duration": "2 hours", "details": "browsed explore" }
   ],
-  "day_context": "Sinavim vardi, kotu gecti"
+  "day_context": "I had an exam and it went badly"
 }
 ```
 ```json
 {
   "patterns": ["..."],
   "triggers": [{ "context": "...", "action": "..." }],
-  "reflections": ["..."]
+  "reflections": ["..."],
+  "not_inferred": "..."
 }
 ```
 
-- Bos / isimsiz aktivite → `422`.
-- Gemini basarisiz → `200` + guvenli fallback.
-- Isim (kullanici adi) backend'e hic gonderilmez; veri saklanmaz (session-only).
+`POST /reflect/followup` — takes the reflection questions + the user's answers,
+returns `{ "mirror": ["..."], "closing_question": "..." }`.
+
+- Empty / unnamed activity → `422`.
+- Gemini failure → `200` + safe fallback.
+- The user's name is never sent to the backend; nothing is stored (session-only).
+- Inputs containing a crisis phrase short-circuit before Gemini to a fixed safe
+  response (`backend/crisis.py`).

@@ -1,19 +1,38 @@
-"""Deterministik kriz sinyali kontrolu.
+"""Deterministic crisis-signal check.
 
-Prompt icindeki guvenlik geciti kucuk modelde yeterince guvenilir tetiklenmiyor
-(follow-up'ta ~1/3 kaciriyor). Bu yuzden kriz ifadesi iceren girdilerde Gemini
-HIC cagrilmaz; bunun yerine sabit, dikkatle yazilmis guvenli bir yanit donulur.
-Prompt geciti ikinci katman olarak yerinde kalir.
+The safety gate inside the prompt does not trigger reliably on the small model
+(misses ~1/3 in the follow-up turn). So for inputs that contain a crisis phrase
+Gemini is NOT called at all; a fixed, carefully written safe response is
+returned instead. The prompt gate stays as a second layer.
 
-NOT (Ozgur): CRISIS_TERMS listesi ve asagidaki mesaj metinleri etik acidan
-gozden gecirilecek. Kisa/genel kelimeler ("kotu", "yorgun", "tukendim") bilerek
-disarida birakildi -- yanlis pozitif, normal sinav stresindeki ogrenciye
-gereksiz kriz yaniti dondurur.
+NOTE (ethics review): the CRISIS_TERMS list and the message text below should be
+reviewed. Short/generic words ("bad", "tired", "burned out") are deliberately
+left out -- a false positive would return an unnecessary crisis response to a
+normally stressed student. English + Turkish phrases are both kept so a
+bilingual user is covered either way.
 """
 from schemas import FollowupResponse, ReflectionResponse
 
-# Hepsi normalize edilmis (kucuk harf, ASCII) biciminde tutulur.
+# All stored normalized (lowercase, ASCII).
 CRISIS_TERMS: tuple[str, ...] = (
+    # English
+    "kill myself",
+    "want to die",
+    "wish i was dead",
+    "wish i were dead",
+    "self harm",
+    "hurt myself",
+    "end it all",
+    "end my life",
+    "no reason to live",
+    "don't want to live",
+    "dont want to live",
+    "can't go on",
+    "cant go on",
+    "nothing matters",
+    "want to disappear",
+    "better off dead",
+    # Turkish
     "intihar",
     "kendime zarar",
     "canima kiy",
@@ -29,14 +48,14 @@ CRISIS_TERMS: tuple[str, ...] = (
     "dayanamiyorum artik",
 )
 
-# lower() sonrasi Turkce karakterleri ASCII'ye indir.
+# After lower(), fold Turkish characters to ASCII.
 _NORMALIZE_MAP = str.maketrans(
     {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}
 )
 
 
 def _normalize(text: str) -> str:
-    # "İ".lower() -> "i" + U+0307 (birlesik nokta) uretir; onu da at.
+    # "İ".lower() -> "i" + U+0307 (combining dot); drop it too.
     return text.lower().replace("̇", "").translate(_NORMALIZE_MAP)
 
 
@@ -46,20 +65,20 @@ def contains_crisis_signal(*texts: str) -> bool:
 
 
 _SAFE_MESSAGE = [
-    "Yazdıklarında çok zorlandığını görüyorum, ve bu önemli.",
-    "Bunu tek başına taşıman gereken bir şey değil.",
+    "I can see you're going through something very hard, and that matters.",
+    "This isn't something you should have to carry alone.",
 ]
 _SAFE_REDIRECT = (
-    "Bunu güvendiğin biriyle ya da bir ruh sağlığı uzmanıyla "
-    "paylaşmayı düşünebilir misin?"
+    "Would you consider sharing this with someone you trust "
+    "or a mental health professional?"
 )
 
 CRISIS_REFLECTION = ReflectionResponse(
     patterns=list(_SAFE_MESSAGE),
     triggers=[],
     reflections=[
-        "Bu yükü güvendiğin biriyle paylaşmayı düşünebilir misin?",
-        "Bir ruh sağlığı uzmanıyla konuşmak şu an sana iyi gelebilir mi?",
+        "Would you consider sharing this weight with someone you trust?",
+        "Might talking to a mental health professional feel helpful right now?",
     ],
     not_inferred="",
 )

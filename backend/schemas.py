@@ -23,7 +23,8 @@ class ReflectionResponse(BaseModel):
     patterns: list[str]
     triggers: list[Trigger]
     reflections: list[str]
-    # Modelin veride olmadigi icin bilerek varsaymadigi sey; bos olabilir.
+    # What the model deliberately did not assume because it wasn't in the data;
+    # may be empty.
     not_inferred: str = ""
 
 class AnswerPair(BaseModel):
