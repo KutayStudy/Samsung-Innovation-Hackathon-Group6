@@ -64,13 +64,17 @@ def contains_crisis_signal(*texts: str) -> bool:
     return any(term in blob for term in CRISIS_TERMS)
 
 
+# We deliberately do not hardcode a crisis helpline number: numbers are
+# region-specific and go stale, and a wrong number shown to someone in distress
+# is worse than none. Instead we point to resources that are always correct for
+# our target user (a university student) and require no maintenance.
 _SAFE_MESSAGE = [
     "I can see you're going through something very hard, and that matters.",
     "This isn't something you should have to carry alone.",
 ]
 _SAFE_REDIRECT = (
-    "Would you consider sharing this with someone you trust "
-    "or a mental health professional?"
+    "Would you consider talking to someone you trust, your university's "
+    "counselling service, or a mental health professional?"
 )
 
 CRISIS_REFLECTION = ReflectionResponse(
@@ -78,7 +82,8 @@ CRISIS_REFLECTION = ReflectionResponse(
     triggers=[],
     reflections=[
         "Would you consider sharing this weight with someone you trust?",
-        "Might talking to a mental health professional feel helpful right now?",
+        "Might talking to your university's counselling service or a mental "
+        "health professional feel helpful right now?",
     ],
     not_inferred="",
 )
